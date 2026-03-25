@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>한류는 어떻게 세계를 사로잡았는가</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:       #1B2A4A;
+      --navy-light: #243459;
+      --navy-dark:  #111D33;
+      --sky:        #7EC8E3;
+      --sky-soft:   #A8D8EA;
+      --white:      #F5F0E8;
+      --white-dim:  #B8C4D4;
+      --accent:     #E8D5B0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--navy-dark);
+      font-family: 'DM Sans', 'Noto Serif KR', sans-serif;
+      color: var(--white);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .deck { width: 100%; height: 100vh; position: relative; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 5% 8%;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    .slide.active { opacity: 1; pointer-events: all; }
+
+    .slide::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .slide > * { position: relative; z-index: 2; }
+
+    .slide-number {
+      position: absolute;
+      bottom: 2.5rem;
+      right: 3rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      color: var(--white-dim);
+      letter-spacing: 0.1em;
+      z-index: 10;
+    }
+
+    .slide-footer-line {
+      position: absolute;
+      bottom: 3.5rem;
+      left: 8%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(to right, rgba(126,200,227,0.4), transparent);
+    }
+
+    .corner-bracket {
+      position: absolute;
+      width: 3rem;
+      height: 3rem;
+      border-color: rgba(126, 200, 227, 0.4);
+      border-style: solid;
+      z-index: 10;
+    }
+    .corner-bracket.tl { top: 2rem; left: 2rem; border-width: 1px 0 0 1px; }
+    .corner-bracket.tr { top: 2rem; right: 2rem; border-width: 1px 1px 0 0; }
+    .corner-bracket.bl { bottom: 5rem; left: 2rem; border-width: 0 0 1px 1px; }
+    .corner-bracket.br { bottom: 5rem; right: 2rem; border-width: 0 1px 1px 0; }
+
+    .slide-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 400;
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+
+    .heading-underline {
+      width: 3rem;
+      height: 2px;
+      background: var(--sky);
+      margin-bottom: 2rem;
+    }
+
+    .highlight { color: var(--sky); }
+    .highlight-gold { color: var(--accent); }
+
+    .bullet-list { list-style: none; margin-top: 0.5rem; }
+    .bullet-list li {
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--white);
+    }
+    .bullet-list li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--sky);
+    }
+    .bullet-list li strong { color: var(--sky-soft); font-weight: 500; }
+
+    .nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 1px solid rgba(126, 200, 227, 0.3);
+      color: var(--sky);
+      width: 2.5rem;
+      height: 2.5rem;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+      z-index: 100;
+    }
+    .nav-btn:hover { background: rgba(126, 200, 227, 0.1); }
+    .nav-btn.prev { left: 1rem; }
+    .nav-btn.next { right: 1rem; }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: var(--sky);
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+
+    /* ── SLIDE 1 · TITLE ── */
+    #s1 { text-align: center; gap: 1rem; background: var(--navy-dark); }
+    #s1 .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 300;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--sky);
+      margin-bottom: 1.2rem;
+    }
+    #s1 h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 5.5vw, 5rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--white);
+    }
+    #s1 h1 em { font-style: italic; color: var(--sky); }
+    #s1 .title-div {
+      width: 4rem; height: 1px;
+      background: var(--sky);
+      margin: 2rem auto;
+    }
+    #s1 .subtitle {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--white-dim);
+      letter-spacing: 0.05em;
+    }
+    #s1 .meta {
+      margin-top: 2.5rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--white-dim);
+      text-transform: uppercase;
+    }
+    #s1 .bg-text {
+      position: absolute;
+      bottom: 8%;
+      right: 5%;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 12rem;
+      font-weight: 300;
+      color: rgba(126,200,227,0.05);
+      line-height: 1;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ── SLIDE 2 · AGENDA ── */
+    .agenda-list { list-style: none; width: 100%; max-width: 720px; }
+    .agenda-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid rgba(126,200,227,0.12);
+      font-size: 1.05rem;
+      font-weight: 300;
+    }
+    .agenda-list li .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-style: italic;
+      color: var(--sky);
+      min-width: 2.2rem;
+    }
+
+    /* ── DATA GRID ── */
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 860px;
+      margin-top: 1rem;
+    }
+    .data-item {
+      text-align: center;
+      padding: 1.8rem 1rem;
+      border: 1px solid rgba(126,200,227,0.2);
+      background: rgba(36,52,89,0.5);
+    }
+    .data-item .number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      font-weight: 300;
+      color: var(--sky);
+      line-height: 1;
+    }
+    .data-item .unit { font-size: 1.3rem; color: var(--sky-soft); }
+    .data-item .label {
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--white-dim);
+      margin-top: 0.6rem;
+    }
+
+    /* ── TWO-COL ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+    .col-right {
+      border-left: 1px solid rgba(126,200,227,0.2);
+      padding-left: 3rem;
+    }
+    .col-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      color: var(--sky);
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── QUOTE ── */
+    .quote-mark {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 7rem;
+      color: var(--sky);
+      opacity: 0.25;
+      line-height: 0.5;
+      margin-bottom: 0.5rem;
+    }
+    .quote-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.6;
+      max-width: 68ch;
+      text-align: center;
+    }
+    .quote-source {
+      margin-top: 1.8rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sky);
+    }
+
+    /* ── FLYWHEEL (slide 5) ── */
+    .flywheel-wrap {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+    .flywheel-svg { flex: 0 0 260px; }
+    .flywheel-items { flex: 1; }
+    .fw-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding: 0.8rem 1rem;
+      border-left: 2px solid var(--sky);
+      background: rgba(36,52,89,0.4);
+    }
+    .fw-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-style: italic;
+      color: var(--sky);
+      line-height: 1;
+      min-width: 1.5rem;
+    }
+    .fw-text { font-size: 0.95rem; font-weight: 300; line-height: 1.5; }
+    .fw-text strong { color: var(--sky-soft); font-weight: 500; }
+
+    /* ── CHALLENGE CARDS (slide 9) ── */
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+    .c-card {
+      padding: 1.5rem;
+      border: 1px solid rgba(232,213,176,0.3);
+      background: rgba(36,52,89,0.4);
+    }
+    .c-card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+    .c-card p {
+      font-size: 0.92rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--white-dim);
+    }
+
+    /* ── CLOSING ── */
+    #s10 { background: var(--navy-dark); text-align: center; }
+    #s10 h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      line-height: 1.3;
+      margin-bottom: 2rem;
+    }
+    #s10 h2 em { font-style: italic; color: var(--sky); }
+    #s10 .closing-body {
+      max-width: 60ch;
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.9;
+      color: var(--white-dim);
+      text-align: center;
+    }
+    #s10 .closing-body strong { color: var(--white); }
+    #s10 .tag-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    #s10 .tag {
+      padding: 0.4rem 1.1rem;
+      border: 1px solid rgba(126,200,227,0.35);
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sky);
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 1  ·  TITLE
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s1">
+    <div class="corner-bracket tl"></div>
+    <div class="corner-bracket tr"></div>
+    <div class="corner-bracket bl"></div>
+    <div class="corner-bracket br"></div>
+    <div class="bg-text">韓</div>
+
+    <p class="eyebrow">엔터테인먼트 산업 분석 보고서</p>
+    <h1>한류는 어떻게<br><em>세계를 사로잡았는가</em></h1>
+    <div class="title-div"></div>
+    <p class="subtitle">K-Culture 글로벌 확산의 구조적 요인 분석</p>
+    <p class="meta">2025 &nbsp;·&nbsp; Korean Wave Deep Dive</p>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">01 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 2  ·  AGENDA
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="corner-bracket tl"></div>
+    <div class="corner-bracket tr"></div>
+
+    <div style="width:100%;max-width:780px;">
+      <p class="slide-heading">목차</p>
+      <div class="heading-underline"></div>
+      <ol class="agenda-list">
+        <li><span class="num">01</span> 한류의 위상 — 숫자로 보는 현재</li>
+        <li><span class="num">02</span> 위기가 만든 기적 — 1997 IMF와 문화 산업 육성</li>
+        <li><span class="num">03</span> 콘텐츠 경쟁력 — 장르 혁신과 보편적 감성</li>
+        <li><span class="num">04</span> 디지털 플랫폼 — 유튜브·넷플릭스가 연 통로</li>
+        <li><span class="num">05</span> 팬덤의 진화 — 소비자에서 전도사로</li>
+        <li><span class="num">06</span> 글로컬라이제이션 — 한국적이기에 세계적</li>
+        <li><span class="num">07</span> IP 생태계 — K-콘텐츠 플라이휠 전략</li>
+        <li><span class="num">08</span> 경험 경제 — K-뷰티·푸드·관광의 동반 성장</li>
+        <li><span class="num">09</span> 현재의 과제 — 지속 가능성에 대한 물음</li>
+        <li><span class="num">10</span> 결론 — 한류가 던지는 메시지</li>
+      </ol>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">02 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 3  ·  한류의 위상 (DATA)
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div style="width:100%;max-width:900px;">
+      <p class="slide-heading">한류의 위상</p>
+      <div class="heading-underline"></div>
+      <p style="font-size:1rem;font-weight:300;color:var(--white-dim);margin-bottom:1.5rem;">숫자로 보는 K-Culture의 현재</p>
+
+      <div class="data-grid">
+        <div class="data-item">
+          <p class="number">200<span class="unit">+</span></p>
+          <p class="label">한류 팬덤 확산 국가</p>
+        </div>
+        <div class="data-item">
+          <p class="number">1.87<span class="unit">억</span></p>
+          <p class="label">전 세계 한류 팬 수 (2023)</p>
+        </div>
+        <div class="data-item">
+          <p class="number">$12<span class="unit">B</span></p>
+          <p class="label">한류 소비재 수출 유발 효과</p>
+        </div>
+      </div>
+
+      <ul class="bullet-list" style="margin-top:1.5rem;">
+        <li><strong>BTS</strong>: 유엔 연설·빌보드 1위·슈퍼볼 광고 — K-팝을 글로벌 메인스트림으로</li>
+        <li><strong>오징어 게임</strong>: 넷플릭스 역대 비영어권 최다 시청 — K-드라마 신화 재정립</li>
+        <li><strong>기생충</strong>: 아카데미 작품상 — 비영어권 최초 수상으로 K-필름 증명</li>
+      </ul>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">03 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 4  ·  IMF 위기와 국가 전략
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div style="width:100%;max-width:900px;align-items:flex-start;">
+      <p class="slide-heading">위기가 만든 기적</p>
+      <div class="heading-underline"></div>
+
+      <div class="two-col">
+        <div>
+          <p class="col-heading">1997 IMF 외환위기</p>
+          <ul class="bullet-list">
+            <li>제조업·수출 중심 경제의 한계 직면</li>
+            <li>김대중 정부, <strong>문화 산업을 국가 전략 산업으로</strong> 재정의</li>
+            <li>한국문화콘텐츠진흥원 설립 → 제도적 지원 체계 구축</li>
+            <li>영화진흥위원회 설립 → 스크린 쿼터·투자 펀드 조성</li>
+          </ul>
+        </div>
+        <div class="col-right">
+          <p class="col-heading">전략적 인프라 구축</p>
+          <ul class="bullet-list">
+            <li><strong>초고속 인터넷 보급률 세계 1위</strong> — 디지털 유통의 토대</li>
+            <li>SM·YG·JYP 등 기획사의 아이돌 시스템화·수출 모델 개발</li>
+            <li>드라마 포맷 표준화 → 아시아 시장 유통 경쟁력 확보</li>
+            <li>국제 영화제 전략적 출품 → 비평적 공신력 축적</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;padding:1rem 1.5rem;border-left:3px solid var(--accent);background:rgba(232,213,176,0.07);">
+        <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:var(--accent);">
+          "위기는 산업 구조를 재편할 유일한 기회였다 — 한국은 그 기회를 문화로 전환했다."
+        </p>
+      </div>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">04 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 5  ·  콘텐츠 경쟁력
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div style="width:100%;max-width:900px;">
+      <p class="slide-heading">콘텐츠 경쟁력</p>
+      <div class="heading-underline"></div>
+
+      <div class="two-col">
+        <div>
+          <p class="col-heading">장르 혁신 — 한국만의 문법</p>
+          <ul class="bullet-list">
+            <li><strong>장르 혼합</strong>: 로맨스+스릴러, 코미디+사회비판 — 예측 불가 서사</li>
+            <li><strong>계층·불평등</strong> 주제 → 전 세계 공감대 (기생충, 오징어 게임)</li>
+            <li>단막 시즌제 → 처음부터 끝까지 치밀한 플롯 구성 가능</li>
+            <li>극단적 감정선 — '한(恨)의 미학'이 주는 카타르시스</li>
+          </ul>
+        </div>
+        <div class="col-right">
+          <p class="col-heading">K-팝 — 시스템의 예술</p>
+          <ul class="bullet-list">
+            <li><strong>연습생 시스템</strong>: 퍼포먼스·언어·미디어 훈련 통합</li>
+            <li>비주얼 완성도 — 안무·무대·뮤직비디오 총체적 브랜딩</li>
+            <li>감정적 친밀감 설계 — 팬미팅·브이라이브·위버스 생태계</li>
+            <li>음악적 스펙트럼: 팝·힙합·R&B·EDM 융합으로 장벽 제거</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+        <span style="padding:0.35rem 1rem;border:1px solid rgba(126,200,227,0.3);font-size:0.8rem;letter-spacing:0.1em;color:var(--sky);">보편적 감성</span>
+        <span style="padding:0.35rem 1rem;border:1px solid rgba(126,200,227,0.3);font-size:0.8rem;letter-spacing:0.1em;color:var(--sky);">고품질 제작</span>
+        <span style="padding:0.35rem 1rem;border:1px solid rgba(126,200,227,0.3);font-size:0.8rem;letter-spacing:0.1em;color:var(--sky);">문화적 독창성</span>
+        <span style="padding:0.35rem 1rem;border:1px solid rgba(126,200,227,0.3);font-size:0.8rem;letter-spacing:0.1em;color:var(--sky);">정서적 몰입</span>
+      </div>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">05 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 6  ·  디지털 플랫폼
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div style="width:100%;max-width:900px;">
+      <p class="slide-heading">디지털 플랫폼</p>
+      <div class="heading-underline"></div>
+      <p style="font-size:1rem;font-weight:300;color:var(--white-dim);margin-bottom:1.5rem;">유튜브·넷플릭스·SNS가 열어준 무국경 통로</p>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;">
+        <div style="padding:1.5rem;border:1px solid rgba(126,200,227,0.2);background:rgba(36,52,89,0.5);">
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--sky);margin-bottom:0.8rem;">YouTube</p>
+          <p style="font-size:0.9rem;font-weight:300;line-height:1.7;color:var(--white-dim);">2009년 소녀시대 'Gee' 해외 유저 유입 → <span style="color:var(--white);">기획사들의 유통 전략 전환 신호탄</span>. 알고리즘이 팬을 팬에게 연결하는 회로 형성.</p>
+        </div>
+        <div style="padding:1.5rem;border:1px solid rgba(126,200,227,0.2);background:rgba(36,52,89,0.5);">
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--sky);margin-bottom:0.8rem;">Netflix</p>
+          <p style="font-size:0.9rem;font-weight:300;line-height:1.7;color:var(--white-dim);">2021 <span style="color:var(--white);">오징어 게임 → 190개국 동시 공개</span>. K-콘텐츠의 '글로벌 동시성'을 최초 실현. 자막·더빙 지원이 진입장벽 완전 해소.</p>
+        </div>
+        <div style="padding:1.5rem;border:1px solid rgba(126,200,227,0.2);background:rgba(36,52,89,0.5);">
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--sky);margin-bottom:0.8rem;">SNS / TikTok</p>
+          <p style="font-size:0.9rem;font-weight:300;line-height:1.7;color:var(--white-dim);"><span style="color:var(--white);">챌린지 문화</span>가 수동 소비자를 능동 전파자로 전환. #KpopChallenge 수억 조회 → 팬덤 스스로 광고 대행사 역할.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;padding:0.9rem 1.5rem;border-left:2px solid var(--sky);background:rgba(126,200,227,0.07);">
+        <p style="font-size:0.95rem;font-weight:300;line-height:1.7;">핵심 인사이트: 한류는 <span class="highlight">플랫폼을 먼저 점령</span>한 것이 아니라, 플랫폼의 알고리즘이 <span class="highlight">자연스럽게 선택</span>할 만큼 콘텐츠 자체가 강력했다.</p>
+      </div>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">06 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 7  ·  팬덤의 진화
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="corner-bracket tl"></div>
+    <div class="quote-mark">"</div>
+    <p class="quote-text">
+      팬은 소비자가 아니다.<br>
+      그들은 <em>문화의 공동 창작자</em>이자<br>
+      브랜드의 무급 전도사다.
+    </p>
+    <p class="quote-source">— K-팝 팬덤 경제학</p>
+
+    <div style="display:flex;gap:2rem;margin-top:2.5rem;flex-wrap:wrap;justify-content:center;">
+      <div style="text-align:center;padding:0 1.5rem;border-right:1px solid rgba(126,200,227,0.2);">
+        <p style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;color:var(--sky);">ARMY</p>
+        <p style="font-size:0.78rem;letter-spacing:0.1em;color:var(--white-dim);text-transform:uppercase;">번역·홍보·스트리밍 조직화</p>
+      </div>
+      <div style="text-align:center;padding:0 1.5rem;border-right:1px solid rgba(126,200,227,0.2);">
+        <p style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;color:var(--sky);">위버스</p>
+        <p style="font-size:0.78rem;letter-spacing:0.1em;color:var(--white-dim);text-transform:uppercase;">아티스트-팬 직접 소통 플랫폼</p>
+      </div>
+      <div style="text-align:center;padding:0 1.5rem;">
+        <p style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;color:var(--sky);">사회참여</p>
+        <p style="font-size:0.78rem;letter-spacing:0.1em;color:var(--white-dim);text-transform:uppercase;">BLM 기부·트럼프 집회 좌석 점거</p>
+      </div>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">07 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 8  ·  IP 플라이휠 전략
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div style="width:100%;max-width:920px;">
+      <p class="slide-heading">K-콘텐츠 플라이휠</p>
+      <div class="heading-underline"></div>
+      <p style="font-size:0.95rem;font-weight:300;color:var(--white-dim);margin-bottom:1.2rem;">IP 하나가 생태계 전체를 가속시키는 선순환 구조</p>
+
+      <div class="flywheel-wrap">
+        <!-- SVG 플라이휠 다이어그램 -->
+        <svg class="flywheel-svg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L6,3 z" fill="rgba(126,200,227,0.7)"/>
+            </marker>
+          </defs>
+          <!-- 중심원 -->
+          <circle cx="130" cy="130" r="38" fill="none" stroke="rgba(126,200,227,0.5)" stroke-width="1.5"/>
+          <text x="130" y="125" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="13" fill="#7EC8E3">K-IP</text>
+          <text x="130" y="142" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="13" fill="#7EC8E3">핵심</text>
+          <!-- 외곽 원 -->
+          <circle cx="130" cy="130" r="100" fill="none" stroke="rgba(126,200,227,0.15)" stroke-width="1" stroke-dasharray="4 3"/>
+          <!-- 화살표 호 -->
+          <path d="M130,30 A100,100 0 0,1 218,83" fill="none" stroke="rgba(126,200,227,0.5)" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <path d="M218,83 A100,100 0 0,1 218,177" fill="none" stroke="rgba(126,200,227,0.5)" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <path d="M218,177 A100,100 0 0,1 130,230" fill="none" stroke="rgba(126,200,227,0.5)" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <path d="M130,230 A100,100 0 0,1 42,177" fill="none" stroke="rgba(126,200,227,0.5)" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <path d="M42,177 A100,100 0 0,1 42,83" fill="none" stroke="rgba(126,200,227,0.5)" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <path d="M42,83 A100,100 0 0,1 130,30" fill="none" stroke="rgba(126,200,227,0.5)" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <!-- 노드 레이블 -->
+          <text x="130" y="20" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#A8D8EA">콘텐츠 제작</text>
+          <text x="232" y="80" text-anchor="start" font-family="DM Sans,sans-serif" font-size="10" fill="#A8D8EA">글로벌 유통</text>
+          <text x="228" y="185" text-anchor="start" font-family="DM Sans,sans-serif" font-size="10" fill="#A8D8EA">팬덤 형성</text>
+          <text x="130" y="248" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#A8D8EA">소비재 확장</text>
+          <text x="28" y="185" text-anchor="end" font-family="DM Sans,sans-serif" font-size="10" fill="#A8D8EA">관광·경험</text>
+          <text x="28" y="80" text-anchor="end" font-family="DM Sans,sans-serif" font-size="10" fill="#A8D8EA">IP 재투자</text>
+        </svg>
+
+        <div class="flywheel-items">
+          <div class="fw-item">
+            <span class="fw-num">①</span>
+            <p class="fw-text"><strong>콘텐츠 제작</strong> — 드라마·음악·웹툰·게임 IP 원천 개발</p>
+          </div>
+          <div class="fw-item">
+            <span class="fw-num">②</span>
+            <p class="fw-text"><strong>글로벌 플랫폼 유통</strong> — Netflix·YouTube·Spotify 동시 공개</p>
+          </div>
+          <div class="fw-item">
+            <span class="fw-num">③</span>
+            <p class="fw-text"><strong>팬덤 형성·참여</strong> — 팬이 콘텐츠를 번역·전파·확장</p>
+          </div>
+          <div class="fw-item">
+            <span class="fw-num">④</span>
+            <p class="fw-text"><strong>소비재 연계</strong> — K-뷰티·패션·푸드 수출 동반 성장</p>
+          </div>
+          <div class="fw-item">
+            <span class="fw-num">⑤</span>
+            <p class="fw-text"><strong>관광·경험 경제</strong> — 성지순례·콘서트·팝업스토어</p>
+          </div>
+          <div class="fw-item">
+            <span class="fw-num">⑥</span>
+            <p class="fw-text"><strong>수익 재투자</strong> — 다음 IP 제작 품질 상승 → 선순환</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">08 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 9  ·  현재의 과제
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s9">
+    <div style="width:100%;max-width:900px;">
+      <p class="slide-heading" style="color:var(--accent);">현재의 과제</p>
+      <div class="heading-underline" style="background:var(--accent);"></div>
+      <p style="font-size:0.95rem;font-weight:300;color:var(--white-dim);margin-bottom:1.2rem;">한류의 지속 가능성을 묻는 네 가지 도전</p>
+
+      <div class="challenge-grid">
+        <div class="c-card">
+          <p class="c-card-title">① 트렌드 의존성</p>
+          <p>K-팝·K-드라마의 '붐'이 실질적 문화 정착인지, 일시적 유행인지에 대한 논쟁. 세대 교체와 신규 IP 발굴이 핵심 과제.</p>
+        </div>
+        <div class="c-card">
+          <p class="c-card-title">② OTT 경쟁 심화</p>
+          <p>넷플릭스·Disney+·애플TV의 K-콘텐츠 투자 증가 → 오히려 '한국적 정체성' 희석 위험. 자본이 아닌 창의성으로 승부해야.</p>
+        </div>
+        <div class="c-card">
+          <p class="c-card-title">③ 아티스트 번아웃</p>
+          <p>극도로 시스템화된 아이돌 육성 과정의 인권·정신건강 문제. 지속 가능한 창작 환경 조성이 산업 전체의 과제로 부상.</p>
+        </div>
+        <div class="c-card">
+          <p class="c-card-title">④ 반한류 정서</p>
+          <p>중국의 한한령, 일부 동남아·중동의 문화 충돌. 문화 패권주의로 인식되지 않도록 '쌍방향 문화 교류' 필요.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">09 / 10</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SLIDE 10  ·  CLOSING
+  ═══════════════════════════════════════════ -->
+  <div class="slide" id="s10">
+    <div class="corner-bracket tl"></div>
+    <div class="corner-bracket tr"></div>
+    <div class="corner-bracket bl"></div>
+    <div class="corner-bracket br"></div>
+
+    <h2>한류가 엔터 산업에<br>던지는 <em>메시지</em></h2>
+
+    <p class="closing-body">
+      한류의 성공은 단순한 '콘텐츠 품질'의 문제가 아니다.<br>
+      <strong>국가 전략 + 기술 인프라 + 디지털 플랫폼 + 팬덤의 능동성</strong>이<br>
+      맞물린 복합 생태계의 산물이다.<br><br>
+      세계는 이미 이 공식을 배우고 있다.<br>
+      한류의 다음 질문은 — <strong>얼마나 오래, 어떻게 깊이</strong> 남을 것인가.
+    </p>
+
+    <div class="tag-row">
+      <span class="tag">문화 전략</span>
+      <span class="tag">IP 생태계</span>
+      <span class="tag">팬덤 경제</span>
+      <span class="tag">글로컬라이제이션</span>
+      <span class="tag">디지털 전환</span>
+    </div>
+
+    <div class="slide-footer-line"></div>
+    <div class="slide-number">10 / 10</div>
+  </div>
+
+</div><!-- /.deck -->
+
+<button class="nav-btn prev" onclick="changeSlide(-1)">‹</button>
+<button class="nav-btn next" onclick="changeSlide(1)">›</button>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const progress = document.getElementById('progress');
+
+  function show(n) {
+    slides.forEach(s => s.classList.remove('active'));
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    progress.style.width = ((current + 1) / slides.length * 100) + '%';
+  }
+
+  function changeSlide(dir) { show(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changeSlide(-1);
+  });
+
+  show(0);
+</script>
+</body>
+</html>
